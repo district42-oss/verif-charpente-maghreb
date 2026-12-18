@@ -81,6 +81,69 @@
 
 <div style="text-align:center; padding:16px; font-size:13px; color:#777;">
   Vérif Charpente Maghreb — Vérification du poids et du devis charpente
+</div> 
+<!-- CALCULATRICE -->
+<div id="calcul" style="background:white; padding:24px 16px; margin:12px; border-radius:12px;">
+  <h2 style="text-align:center;">Vérifiez votre poids et votre devis</h2>
+
+  <p>Longueur du hangar (m) :</p>
+  <input id="longueur" type="number" placeholder="Ex : 30" style="width:90%; padding:12px; font-size:16px; border:1px solid #ccc; border-radius:8px;">
+
+  <p>Largeur du hangar (m) :</p>
+  <input id="largeur" type="number" placeholder="Ex : 20" style="width:90%; padding:12px; font-size:16px; border:1px solid #ccc; border-radius:8px;">
+
+  <p>Poids annoncé dans le devis (kg) :</p>
+  <input id="poidsAnnonce" type="number" placeholder="Ex : 22000" style="width:90%; padding:12px; font-size:16px; border:1px solid #ccc; border-radius:8px;">
+
+  <p>Prix total du devis (DA ou EUR) :</p>
+  <input id="prixTotal" type="number" placeholder="Ex : 4800000" style="width:90%; padding:12px; font-size:16px; border:1px solid #ccc; border-radius:8px;">
+
+  <p>Code reçu par email (numéro de commande) :</p>
+  <input id="codeClient" type="text" placeholder="Ex : #XXXXXX" style="width:90%; padding:12px; font-size:16px; border:1px solid #ccc; border-radius:8px;">
+
+  <button onclick="verifierPoids()" style="width:100%; background:#ffb800; color:#000; font-weight:bold; padding:14px; border:none; border-radius:10px; font-size:16px; margin-top:16px;">VOIR LE RÉSULTAT</button>
+
+  <div id="resultat" style="margin-top:16px; font-size:16px; line-height:1.6;"></div>
 </div>
 
-  </body>
+<script>
+function verifierPoids(){
+  var L = parseFloat(document.getElementById('longueur').value);
+  var l = parseFloat(document.getElementById('largeur').value);
+  var poidsAnnonce = parseFloat(document.getElementById('poidsAnnonce').value);
+  var prixTotal = parseFloat(document.getElementById('prixTotal').value);
+  var code = document.getElementById('codeClient').value;
+
+  if(!L || !l || !poidsAnnonce || !prixTotal){
+    document.getElementById('resultat').innerHTML = "Remplissez tous les champs.";
+    return;
+  }
+  if(!code){
+    document.getElementById('resultat').innerHTML = "Entrez votre code reçu par email après paiement.";
+    return;
+  }
+
+  // Estimation simple : environ 30 kg par m2 pour hangar standard
+  var surface = L * l;
+  var poidsEstime = Math.round(surface * 30);
+  var prixKg = Math.round(prixTotal / poidsAnnonce);
+  var diff = poidsAnnonce - poidsEstime;
+
+  var msg = "<b>Surface :</b> " + surface + " m2<br>";
+  msg += "<b>Poids réel estimé :</b> " + poidsEstime + " kg<br>";
+  msg += "<b>Poids annoncé :</b> " + poidsAnnonce + " kg<br>";
+  msg += "<b>Différence :</b> " + diff + " kg<br>";
+  msg += "<b>Prix au kg :</b> " + prixKg + "<br><br>";
+
+  if(diff > 1000){
+    msg += "<b>Résultat : Devis à corriger - poids trop élevé.</b>";
+  } else if(diff < -1000){
+    msg += "<b>Résultat : Devis à vérifier - poids trop bas, risque de manque d'acier.</b>";
+  } else {
+    msg += "<b>Résultat : Poids correct.</b>";
+  }
+
+  document.getElementById('resultat').innerHTML = msg;
+}
+</script></body>
+
